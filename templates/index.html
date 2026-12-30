@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>College Management System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{background:#0f1b33;font-family:'Source Sans 3',sans-serif;min-height:100vh}
+h1,h2,h3,.navbar-brand{font-family:Sora,sans-serif}
+#bg{position:fixed;inset:0;z-index:-1}
+.navbar,.panel{background:rgba(22,36,66,.88);border:1px solid #2b3d66}
+.panel{border-radius:14px;padding:1.5rem}
+.btn-primary{--bs-btn-bg:#f4a300;--bs-btn-border-color:#f4a300;--bs-btn-color:#14213d;
+ --bs-btn-hover-bg:#ffb824;--bs-btn-hover-color:#14213d;--bs-btn-hover-border-color:#ffb824;
+ --bs-btn-active-bg:#d99100;--bs-btn-active-color:#14213d}
+.btn{transition:transform .2s}.btn:hover{transform:translateY(-2px)}
+main{animation:rise .5s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<nav class="navbar navbar-expand-md">
+ <div class="container">
+  <a class="navbar-brand" href="{{ url_for('index') }}">College Manager</a>
+  <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="nav">
+   <ul class="navbar-nav me-auto">
+   {% if session.user %}
+    <li><a class="nav-link" href="{{ url_for('home') }}">Home</a></li>
+    <li><a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+    <li><a class="nav-link" href="{{ url_for('view') }}">Students</a></li>
+    {% if session.role == 'admin' %}<li><a class="nav-link" href="{{ url_for('add') }}">Add student</a></li>{% endif %}
+   {% endif %}
+   </ul>
+   {% if session.user %}
+   <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <span class="me-2">{{ session.user }}</span><button class="btn btn-sm btn-outline-light">Log out</button>
+   </form>
+   {% else %}<a class="btn btn-sm btn-primary" href="{{ url_for('login') }}">Log in</a>{% endif %}
+  </div>
+ </div>
+</nav>
+<main class="container py-4">
+ {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+ {% block content %}
+ <div class="py-5 col-lg-7">
+  <h1 class="display-4">Every student record, in one place</h1>
+  <p class="lead">Manage admissions data, find students by name or USN, and see how each department is growing.</p>
+  <a class="btn btn-primary btn-lg" href="{{ url_for('home' if session.user else 'login') }}">Open the portal</a>
+ </div>
+ {% endblock %}
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if (window.THREE) {
+  const R = new THREE.WebGLRenderer({canvas: document.getElementById('bg'), alpha: true, antialias: true});
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 1, 100);
+  cam.position.z = 22;
+  const pts = Array.from({length: 110}, () => new THREE.Vector3(
+    (Math.random()-.5)*44, (Math.random()-.5)*28, (Math.random()-.5)*20));
+  const links = [];
+  pts.forEach((a, i) => pts.slice(i+1).forEach(b => { if (a.distanceTo(b) < 6) links.push(a, b); }));
+  const geo = p => new THREE.BufferGeometry().setFromPoints(p);
+  const net = new THREE.Group();
+  net.add(new THREE.Points(geo(pts), new THREE.PointsMaterial({color: 0xf4a300, size: .18})),
+          new THREE.LineSegments(geo(links), new THREE.LineBasicMaterial({color: 0x1b998b, transparent: true, opacity: .25})));
+  scene.add(net);
+  const size = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); R.render(scene, cam); };
+  addEventListener('resize', size); size();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    (function loop(){ net.rotation.y += .0012; R.render(scene, cam); requestAnimationFrame(loop); })();
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

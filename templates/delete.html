@@ -1,0 +1,10 @@
+{% extends "index.html" %}
+{% block content %}
+<form method="post" class="panel mx-auto mt-5 text-center" style="max-width:460px">
+ <h1 class="h4">Delete this student?</h1>
+ <p>{{ s.name }} ({{ s.usn }}), {{ s.department }}, semester {{ s.semester }}. This cannot be undone.</p>
+ <input type="hidden" name="csrf" value="{{ session.csrf }}">
+ <button class="btn btn-danger">Delete student</button>
+ <a class="btn btn-outline-light" href="{{ url_for('view') }}">Cancel</a>
+</form>
+{% endblock %}

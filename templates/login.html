@@ -1,0 +1,12 @@
+{% extends "index.html" %}
+{% block content %}
+<form method="post" class="panel mx-auto mt-5" style="max-width:380px">
+ <h2 class="h4 mb-3">Log in</h2>
+ <input type="hidden" name="csrf" value="{{ session.csrf }}">
+ <label class="form-label" for="u">Username</label>
+ <input class="form-control mb-3" id="u" name="username" required autofocus>
+ <label class="form-label" for="p">Password</label>
+ <input class="form-control mb-4" id="p" type="password" name="password" required>
+ <button class="btn btn-primary w-100">Log in</button>
+</form>
+{% endblock %}
